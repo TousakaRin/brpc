@@ -74,6 +74,11 @@ $ sh run_tests.sh
 ```
 
 ### 使用cmake编译brpc
+
+```shell
+mkdir build && cd build && cmake .. && cmake --build . -j6
+```
+对于 cmake 3.13+ 也可以使用如下命令进行编译:
 ```shell
 cmake -B build && cmake --build build -j6
 ```
@@ -238,7 +243,7 @@ git clone https://github.com/google/googletest -b release-1.10.0 && cd googletes
 ### OpenSSL
 Monterey中openssl的安装位置可能不再位于`/usr/local/opt/openssl`，很可能会在`/opt/homebrew/Cellar`目录下，如果编译时报告找不到openssl：
 
-* 先运行`brew link openssl --force`看看`/user/local/opt/openssl`是否出现了
+* 先运行`brew link openssl --force`看看`/usr/local/opt/openssl`是否出现了
 * 没有的话可以自行设置软链：`sudo ln -s /opt/homebrew/Cellar/openssl@3/3.0.3 /usr/local/opt/openssl`。请注意此命令中openssl的目录可能随环境变化而变化，可通过`brew info openssl`查看。
 
 ### 使用config_brpc.sh编译brpc
@@ -282,7 +287,7 @@ $ sh run_tests.sh
 
 # 支持的依赖
 
-## GCC: 4.8-7.1
+## GCC: 4.8-11.2
 
 c++11被默认启用，以去除去boost的依赖（比如atomic）。
 
@@ -290,7 +295,7 @@ GCC7中over-aligned的问题暂时被禁止。
 
 使用其他版本的gcc可能会产生编译警告，请联系我们予以修复。
 
-请在makefile中给cxxflags增加`-D__const__=`选项以避免[gcc4+中的errno问题](thread_local.md).
+请在makefile中给cxxflags增加`-D__const__=__unused__`选项以避免[gcc4+中的errno问题](thread_local.md).
 
 ## Clang: 3.5-4.0
 

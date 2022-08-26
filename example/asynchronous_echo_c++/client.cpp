@@ -26,8 +26,8 @@
 DEFINE_bool(send_attachment, true, "Carry attachment along with requests");
 DEFINE_string(protocol, "baidu_std", "Protocol type. Defined in src/brpc/options.proto");
 DEFINE_string(connection_type, "", "Connection type. Available values: single, pooled, short");
-DEFINE_string(server, "0.0.0.0:8003", "IP Address of server");
-DEFINE_string(load_balancer, "", "The algorithm for load balancing");
+DEFINE_string(server, "list://0.0.0.0:8003,0.0.0.0:8004", "IP Address of server");
+DEFINE_string(load_balancer, "rr", "The algorithm for load balancing");
 DEFINE_int32(timeout_ms, 100, "RPC timeout in milliseconds");
 DEFINE_int32(max_retry, 3, "Max retries(not including the first RPC)"); 
 
@@ -63,6 +63,7 @@ int main(int argc, char* argv[]) {
     options.connection_type = FLAGS_connection_type;
     options.timeout_ms = FLAGS_timeout_ms/*milliseconds*/;
     options.max_retry = FLAGS_max_retry;
+    options.enable_circuit_breaker = true;
     if (channel.Init(FLAGS_server.c_str(), FLAGS_load_balancer.c_str(), &options) != 0) {
         LOG(ERROR) << "Fail to initialize channel";
         return -1;

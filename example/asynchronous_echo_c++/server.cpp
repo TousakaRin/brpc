@@ -60,6 +60,7 @@ public:
         // that compression may be costly, evaluate before turning on.
         // cntl->set_response_compress_type(brpc::COMPRESS_TYPE_GZIP);
 
+	cntl->SetFailed(brpc::EREQUEST, "Failed to parse request");
         if (FLAGS_send_attachment) {
             // Set attachment which is wired to network directly instead of
             // being serialized into protobuf messages.

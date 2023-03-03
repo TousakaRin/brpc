@@ -1,0 +1,77 @@
+syntax = "proto2";
+package raft;
+
+option cc_generic_services = true;
+
+message RequestVoteReq {
+    required uint32 term = 1;
+    // candidate's port
+    required int32 candidate_id = 2;
+    required uint64 last_log_index = 3;
+    required uint32 last_log_term = 4;
+};
+
+message RequestVoteResp {
+    required uint32 term = 1;
+    required bool vote_granted = 2;
+};
+
+enum OpCode {
+    OP_CODE_UPDATE = 0;
+    OP_CODE_DELETE = 1;
+    OP_CODE_INIT = 2;
+};
+
+enum OpStatus {
+    OP_STATUS_OK = 0;
+    OP_STATUS_REDIRECT = 1;
+    OP_STATUS_ERROR = 2;
+};
+
+enum Role {
+    ROLE_FOLLOWER = 0;
+    ROLE_CANDIDATE = 1;
+    ROLE_LEADER = 2;
+};
+
+message Entry {
+    required uint64 id = 1;
+    required uint32 term  = 2;
+    required OpCode op_code = 3;
+    required string key = 4;
+    optional string value = 5;
+};
+
+message AppendEntriesReq {
+    required uint32 term = 1;
+    // leader's port
+    required int32 leader_id = 2;
+    required uint64 prev_log_index = 3;
+    required uint32 prev_log_term = 4;
+    repeated Entry entries = 5;
+    required uint64 leader_commit = 6;
+};
+
+message AppendEntriesResp {
+    required uint32 term = 1;
+    required bool success = 2;
+};
+
+message RunCommandReq {
+    required OpCode op_code = 1;
+    required string key = 2;
+    required string value = 3;
+};
+
+message RunCommandResp {
+    required OpStatus op_status = 1;
+    required string op_message = 2;
+    optional int32 leander_id = 3;
+};
+
+service RaftService {
+    rpc AppendEntries(AppendEntriesReq) returns (AppendEntriesResp);
+    rpc RequestVote(RequestVoteReq) returns (RequestVoteResp);
+    rpc RunCommand(RunCommandReq) returns (RunCommandResp);
+};
+
